@@ -69,14 +69,14 @@ Per net deployment:
 library(fieldsheetConversion)
 
 # 1. Parse all tow files in a directory
-res <- moc_parse_all("data/field_sheets")
+res <- fieldsheetConversion::moc_parse_all("data/field_sheets")
 
 # 2. Inspect
 res$headers
 res$nets
 
 # 3. Write outputs (optional)
-moc_write_outputs(res, out_dir = "derived")
+fieldsheetConversion::moc_write_outputs(res, out_dir = "derived")
 
 # 4. Simple QC
 dplyr::count(res$nets, tow_id)
