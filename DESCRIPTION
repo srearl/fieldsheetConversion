@@ -18,4 +18,6 @@ Imports:
     purrr,
     readr,
     stringr,
-    tibble
+    tibble,
+    aws.s3,
+    withr

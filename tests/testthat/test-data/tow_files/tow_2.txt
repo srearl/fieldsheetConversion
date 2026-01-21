@@ -1,0 +1,26 @@
+```json
+{
+  "header": {
+    "cruise": "CR001",
+    "location": "Pacific",
+    "tow": "2",
+    "date": "2025-06-02",
+    "start_lat": "33.50 N",
+    "start_long": "117.75 W",
+    "end_lat": "33.55 N",
+    "end_long": "117.70 W",
+    "local_time": "13:00 - 13:25"
+  },
+  "nets": [
+    {
+      "net_number": "1",
+      "time_open": "13:05",
+      "depth": "90 m",
+      "angle": "40",
+      "flow_counts": "110",
+      "volume_filtered": "8",
+      "mwo_counts": "2"
+    }
+  ]
+}
+```

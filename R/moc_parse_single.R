@@ -127,18 +127,52 @@ moc_from_json <- function(txt) {
 
 #' @title Read Field Sheet File
 #'
-#' @description Reads a file and parses JSON content into a structured list.
+Rscript -e "setwd('~/localRepos/fieldsheetConversion'); for (f in list.files('R', pattern='\\.R$', full.names=TRUE)) source(f); suppressMessages(library(dplyr)); res <- tryCatch(moc_parse_all('tests/testthat/test-data/tow_files'), error=function(e){message('Parse error: ', e); NULL}); if (!is.null(res)) { dir.create('tests/testthat/test-data/out', recursive=TRUE, showWarnings=FALSE); tryCatch(moc_write_outputs(res, 'tests/testthat/test-data/out'), error=function(e){message('Write error: ', e)}); print(file.exists('tests/testthat/test-data/out/mocness_headers.csv')); print(file.exists('tests/testthat/test-data/out/mocness_nets.csv')) }"Rscript -e "setwd('~/localRepos/fieldsheetConversion'); for (f in list.files('R', pattern='\\.R$', full.names=TRUE)) source(f); suppressMessages(library(dplyr)); res <- tryCatch(moc_parse_all('tests/testthat/test-data/tow_files'), error=function(e){message('Parse error: ', e); NULL}); if (!is.null(res)) { dir.create('tests/testthat/test-data/out', recursive=TRUE, showWarnings=FALSE); tryCatch(moc_write_outputs(res, 'tests/testthat/test-data/out'), error=function(e){message('Write error: ', e)}); print(file.exists('tests/testthat/test-data/out/mocness_headers.csv')); print(file.exists('tests/testthat/test-data/out/mocness_nets.csv')) }"Rscript -e "setwd('~/localRepos/fieldsheetConversion'); for (f in list.files('R', pattern='\\.R$', full.names=TRUE)) source(f); suppressMessages(library(dplyr)); res <- tryCatch(moc_parse_all('tests/testthat/test-data/tow_files'), error=function(e){message('Parse error: ', e); NULL}); if (!is.null(res)) { dir.create('tests/testthat/test-data/out', recursive=TRUE, showWarnings=FALSE); tryCatch(moc_write_outputs(res, 'tests/testthat/test-data/out'), error=function(e){message('Write error: ', e)}); print(file.exists('tests/testthat/test-data/out/mocness_headers.csv')); print(file.exists('tests/testthat/test-data/out/mocness_nets.csv')) }"Rscript -e "setwd('~/localRepos/fieldsheetConversion'); for (f in list.files('R', pattern='\\.R$', full.names=TRUE)) source(f); suppressMessages(library(dplyr)); res <- tryCatch(moc_parse_all('tests/testthat/test-data/tow_files'), error=function(e){message('Parse error: ', e); NULL}); if (!is.null(res)) { dir.create('tests/testthat/test-data/out', recursive=TRUE, showWarnings=FALSE); tryCatch(moc_write_outputs(res, 'tests/testthat/test-data/out'), error=function(e){message('Write error: ', e)}); print(file.exists('tests/testthat/test-data/out/mocness_headers.csv')); print(file.exists('tests/testthat/test-data/out/mocness_nets.csv')) }"Rscript -e "setwd('~/localRepos/fieldsheetConversion'); for (f in list.files('R', pattern='\\.R$', full.names=TRUE)) source(f); suppressMessages(library(dplyr)); res <- tryCatch(moc_parse_all('tests/testthat/test-data/tow_files'), error=function(e){message('Parse error: ', e); NULL}); if (!is.null(res)) { dir.create('tests/testthat/test-data/out', recursive=TRUE, showWarnings=FALSE); tryCatch(moc_write_outputs(res, 'tests/testthat/test-data/out'), error=function(e){message('Write error: ', e)}); print(file.exists('tests/testthat/test-data/out/mocness_headers.csv')); print(file.exists('tests/testthat/test-data/out/mocness_nets.csv')) }"#' @description Reads a file (local or S3) and parses JSON content into a
+#'   structured list.
 #'
-#' @param path Path to a tow JSON/TXT file.
+#' @param path Path to a tow JSON/TXT file. May be an S3 URI of the form
+#'   `s3://bucket/prefix/tow_<number>.<ext>`.
+#' @param aws_env Optional named list of environment variables to use for AWS
+#'   calls (e.g., `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`).
+#'   If omitted, existing environment variables are used; the region defaults to
+#'   `us-west-2` when none is set.
 #'
 #' @return List with elements `path`, `raw`, `data`, and logical `ok`.
 #'
 #' @importFrom readr read_file
+#' @importFrom withr with_envvar
+#' @importFrom aws.s3 s3read_using
 #'
-moc_read_file <- function(path) {
+moc_read_file <- function(path, aws_env = NULL) {
 
-  raw <- readr::read_file(path)
-  obj <- moc_from_json(raw)
+  if (is_s3_uri(path)) {
+    p <- parse_s3_uri(path)
+    # parse_s3_uri returns bucket and prefix; need key = prefix + basename
+    # If path includes full key, derive key relative to bucket
+    m <- regexec("^s3://([^/]+)/(.*)$", path)
+    r <- regmatches(path, m)[[1]]
+    key <- r[3]
+
+    env_map <- aws_env
+    if (is.null(env_map)) {
+      reg <- resolve_region()
+      env_map <- if (!nzchar(Sys.getenv("AWS_REGION")) && !nzchar(Sys.getenv("AWS_DEFAULT_REGION"))) {
+        list(AWS_DEFAULT_REGION = reg)
+      } else NULL
+    }
+
+    raw <- withr::with_envvar(
+      env_map,
+      tryCatch(
+        aws.s3::s3read_using(FUN = readr::read_file, object = key, bucket = p$bucket),
+        error = function(e) NULL
+      )
+    )
+    obj <- if (is.null(raw)) NULL else moc_from_json(raw)
+  } else {
+    raw <- readr::read_file(path)
+    obj <- moc_from_json(raw)
+  }
 
   return(
     list(

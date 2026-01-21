@@ -4,14 +4,20 @@
 \alias{moc_read_file}
 \title{Read Field Sheet File}
 \usage{
-moc_read_file(path)
+moc_read_file(path, aws_env = NULL)
 }
 \arguments{
-\item{path}{Path to a tow JSON/TXT file.}
+\item{path}{Path to a tow JSON/TXT file. May be an S3 URI of the form
+`s3://bucket/prefix/tow_<number>.<ext>`.}
+
+\item{aws_env}{Optional named list of environment variables to use for AWS
+calls (e.g., `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`).
+If omitted, existing environment variables are used; the region defaults to
+`us-west-2` when none is set.}
 }
 \value{
 List with elements `path`, `raw`, `data`, and logical `ok`.
 }
 \description{
-Reads a file and parses JSON content into a structured list.
+Reads a file (local or S3) and parses JSON content into a structured list.
 }

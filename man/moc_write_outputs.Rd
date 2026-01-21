@@ -4,19 +4,27 @@
 \alias{moc_write_outputs}
 \title{Write Parsed MOCNESS Tables to Disk}
 \usage{
-moc_write_outputs(res, out_dir)
+moc_write_outputs(res, out_dir, aws_env = NULL)
 }
 \arguments{
 \item{res}{A list with elements `headers` and `nets` (tibbles) as returned by
 `moc_parse_all()`.}
 
-\item{out_dir}{Directory path where output CSV files will be written (must
-exist / be writable).}
+\item{out_dir}{Either a local directory path or an S3 URI (`s3://bucket/prefix`)
+where output CSV files will be written. For S3, files are written with
+fixed names `mocness_headers.csv` and `mocness_nets.csv` under the prefix.}
+
+\item{aws_env}{Optional named list of environment variables to use for AWS
+calls (e.g., `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`).
+If omitted, existing environment variables are used; the region defaults to
+`us-west-2` when none is set.}
 }
 \value{
 (Invisibly) a list with `headers` and `nets` tibbles written.
 }
 \description{
 Writes the combined headers and nets tables produced by
-  `moc_parse_all()` to CSV files in the specified output directory.
+  `moc_parse_all()` to CSV files in the specified output location. The
+  location may be a local directory or an S3 URI of the form
+  `s3://bucket/prefix`.
 }

@@ -4,11 +4,17 @@
 \alias{moc_parse_all}
 \title{Parse All Extracted MOCNESS Field Sheet Files}
 \usage{
-moc_parse_all(input_dir)
+moc_parse_all(input_dir, aws_env = NULL)
 }
 \arguments{
-\item{input_dir}{Path to directory containing files named like
-`tow_<number>.json` or `tow_<number>.txt`.}
+\item{input_dir}{Either a local directory path or an S3 URI of the form
+`s3://bucket/prefix` containing files named like `tow_<number>.json` or
+`tow_<number>.txt`. Listing is non-recursive under the exact prefix.}
+
+\item{aws_env}{Optional named list of environment variables to use for AWS
+calls (e.g., `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`).
+If omitted, existing environment variables are used; the region defaults to
+`us-west-2` when none is set.}
 }
 \value{
 A list with elements `headers` (tibble) and `nets` (tibble)
@@ -16,9 +22,9 @@ A list with elements `headers` (tibble) and `nets` (tibble)
   the filename.
 }
 \description{
-Scans an input directory for tow JSON/TXT files produced by the
-  companion extraction package, parses each valid file, and returns combined
-  header and net tables.
+Scans an input location (local directory or S3 prefix) for tow
+  JSON/TXT files produced by the companion extraction package, parses each
+  valid file, and returns combined header and net tables.
 }
 \seealso{
 [moc_parse_single] for parsing one record; [moc_write_outputs] to

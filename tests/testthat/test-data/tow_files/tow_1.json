@@ -1,0 +1,33 @@
+{
+  "header": {
+    "cruise": "CR001",
+    "location": "Pacific",
+    "tow": "1",
+    "date": "2025-06-01",
+    "start_lat": "33° 30' N",
+    "start_long": "117° 45' W",
+    "end_lat": "33.6 N",
+    "end_long": "-117.5",
+    "local_time": "12:00 - 12:30"
+  },
+  "nets": [
+    {
+      "net_number": "1",
+      "time_open": "12:05",
+      "depth": "100 m",
+      "angle": "45",
+      "flow_counts": "120",
+      "volume_filtered": "10 + 5",
+      "mwo_counts": "3"
+    },
+    {
+      "net_number": "2",
+      "time_open": "12:20",
+      "depth": "150 m",
+      "angle": "50",
+      "flow_counts": "200",
+      "volume_filtered": "20",
+      "mwo_counts": "4"
+    }
+  ]
+}
