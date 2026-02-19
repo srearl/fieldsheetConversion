@@ -153,8 +153,8 @@ sync.
 ### 📄 License
 See `LICENSE` file.
 
-### ℹ Related Repository
-Data extraction (OCR / transcription) lives in: https://github.com/srearl/mocness_field_sheets
+### Related Repository
+Data extraction (OCR / transcription) lives in: https://github.com/ZoopGroup/mocness_field_sheets
 
 ---
 Feel free to open an issue for enhancements or parsing edge cases.
