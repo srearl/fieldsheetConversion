@@ -1,7 +1,10 @@
 ## fieldsheetConversion
 
+> Repository moved: this project now lives at
+> https://github.com/ZoopGroup/fieldsheetConversion
+
 Companion R package to
-[`mocness_field_sheets`](https://github.com/srearl/mocness_field_sheets). It
+[`mocness_field_sheets`](https://github.com/ZoopGroup/mocness_field_sheets). It
 ingests JSON (or fenced JSON-in-text) exports produced from handwritten MOCNESS
 field sheets and converts them into tidy tabular structures: a header table (one
 row per tow) and a nets table (one row per net deployment).
@@ -23,7 +26,7 @@ clone or (if hosted) GitHub:
 remotes::install_local("path/to/fieldsheetConversion")
 
 # Or (if/when public)
-remotes::install_github("srearl/fieldsheetConversion")
+remotes::install_github("ZoopGroup/fieldsheetConversion")
 ```
 
 ### 📁 Expected Inputs
@@ -66,17 +69,15 @@ Per net deployment:
 
 ### ⚙️ Typical R Workflow
 ```r
-library(fieldsheetConversion)
-
 # 1. Parse all tow files in a directory
-res <- moc_parse_all("data/field_sheets")
+res <- fieldsheetConversion::moc_parse_all("data/field_sheets")
 
 # 2. Inspect
 res$headers
 res$nets
 
 # 3. Write outputs (optional)
-moc_write_outputs(res, out_dir = "derived")
+fieldsheetConversion::moc_write_outputs(res, out_dir = "derived")
 
 # 4. Simple QC
 dplyr::count(res$nets, tow_id)

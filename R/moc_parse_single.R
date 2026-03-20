@@ -415,12 +415,12 @@ moc_normalize_header <- function(header) {
 #'
 moc_normalize_nets <- function(x) {
 
-  if (is.null(x)) return(tibble())
+  if (is.null(x)) return(tibble::tibble())
 
   # nets arrays have many possible names
   nets <- x$nets %||% x$net_tows %||% x$net_tow_information %||% x$net_tow_info
 
-  if (is.null(nets)) return(tibble())
+  if (is.null(nets)) return(tibble::tibble())
 
   nets_df        <- suppressWarnings(tibble::as_tibble(nets))
   names(nets_df) <- tolower(names(nets_df))
