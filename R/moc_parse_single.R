@@ -3,8 +3,8 @@
 #' @description Parses one extracted JSON (or text convertible to JSON) field
 #'   sheet record and returns normalized header and net information.
 #'
-#' @param rec A list produced by `moc_read_file()` containing elements `ok`,
-#'   `data`, and `path`.
+#' @param rec Either a list produced by `moc_read_file()` (with elements `ok`,
+#'   `data`, and `path`) or a character file path to a tow JSON/TXT file.
 #'
 #' @return A list with elements `header` and `nets` (tibbles) or NULL if parsing
 #'   failed.
@@ -13,6 +13,14 @@
 #' @importFrom tibble tibble
 #'
 moc_parse_single <- function(rec) {
+
+  if (is.character(rec) && length(rec) == 1) {
+    rec <- moc_read_file(rec)
+  }
+
+  if (!is.list(rec) || is.null(rec$ok) || is.null(rec$path)) {
+    stop("`rec` must be a moc_read_file() result or a single file path.")
+  }
 
   if (!rec$ok) return(NULL)
 
@@ -425,6 +433,38 @@ moc_normalize_nets <- function(x) {
   nets_df        <- suppressWarnings(tibble::as_tibble(nets))
   names(nets_df) <- tolower(names(nets_df))
 
+  required_cols <- c(
+    "net_number",
+    "net",
+    "time",
+    "time_open",
+    "time_open_local",
+    "time_close",
+    "time_close_local",
+    "time_close_gmt",
+    "depth",
+    "depth_m",
+    "depth_max_m",
+    "target_depth_m",
+    "angle",
+    "flow",
+    "flow_counts",
+    "volume",
+    "volume_filtered",
+    "mwo",
+    "mwo_raw",
+    "mwo_net",
+    "mwo_counts",
+    "comments",
+    "notes_table",
+    "notes"
+  )
+
+  missing_cols <- setdiff(required_cols, names(nets_df))
+  if (length(missing_cols) > 0) {
+    nets_df[missing_cols] <- purrr::map(missing_cols, ~ NA_character_)
+  }
+
   # unify time column
   if ("time_open" %in% names(nets_df) && !"time" %in% names(nets_df)) {
     nets_df$time <- nets_df$time_open
@@ -453,12 +493,26 @@ moc_normalize_nets <- function(x) {
     dplyr::mutate(
       net = as.integer(
         stringr::str_extract(
-          as.character(net_number %||% net %||% row_number()),
+          as.character(dplyr::coalesce(.data$net_number, .data$net, as.character(dplyr::row_number()))),
           "\\d+"
         )
       ),
-      net_time_raw = as.character(time %||% NA_character_),
-      depth_raw = as.character(depth %||% NA_character_),
+      net_time_raw = dplyr::coalesce(
+        as.character(.data$time),
+        as.character(.data$time_open),
+        as.character(.data$time_open_local),
+        as.character(.data$time_close_local),
+        as.character(.data$time_close),
+        as.character(.data$time_close_gmt),
+        NA_character_
+      ),
+      depth_raw = dplyr::coalesce(
+        as.character(.data$depth),
+        as.character(.data$depth_m),
+        as.character(.data$depth_max_m),
+        as.character(.data$target_depth_m),
+        NA_character_
+      ),
       depth_m = suppressWarnings(
         as.numeric(
           stringr::str_extract(
@@ -470,12 +524,16 @@ moc_normalize_nets <- function(x) {
       angle_deg = suppressWarnings(
         as.numeric(
           stringr::str_extract(
-            as.character(angle %||% NA_character_),
+            dplyr::coalesce(as.character(.data$angle), NA_character_),
             "-?[0-9]+\\.?[0-9]*"
           )
         )
       ),
-      flow_raw = as.character(flow %||% NA_character_),
+      flow_raw = dplyr::coalesce(
+        as.character(.data$flow),
+        as.character(.data$flow_counts),
+        NA_character_
+      ),
       flow_counts = suppressWarnings(
         as.numeric(
           stringr::str_extract(
@@ -484,7 +542,11 @@ moc_normalize_nets <- function(x) {
           )
         )
       ),
-      volume_raw = as.character(volume %||% NA_character_),
+      volume_raw = dplyr::coalesce(
+        as.character(.data$volume),
+        as.character(.data$volume_filtered),
+        NA_character_
+      ),
       volume_calc = purrr::map_dbl(
         .x = volume_raw,
         .f = ~ {
@@ -499,15 +561,20 @@ moc_normalize_nets <- function(x) {
         }
       ),
       mwo_raw = as.character(
-        if ("mwo" %in% names(.data)) {
-          mwo
-        } else if ("mwo_raw" %in% names(.data)) {
-          mwo_raw
-        } else {
+        dplyr::coalesce(
+          .data$mwo,
+          .data$mwo_raw,
+          .data$mwo_net,
+          .data$mwo_counts,
           NA_character_
-        }
+        )
       ),
-      comments = as.character(comments %||% NA_character_)
+      comments = dplyr::coalesce(
+        as.character(.data$comments),
+        as.character(.data$notes_table),
+        as.character(.data$notes),
+        NA_character_
+      ),
     ) |>
     dplyr::select(
       net,
